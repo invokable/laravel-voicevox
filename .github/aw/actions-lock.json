@@ -25,10 +25,10 @@
       "version": "v7.0.2",
       "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
     },
-    "github/gh-aw-actions/setup@v1.4.13": {
+    "github/gh-aw-actions/setup@v1.4.12": {
       "repo": "github/gh-aw-actions/setup",
-      "version": "v1.4.13",
-      "sha": "af0aa03bca285c651a1fc31f3b2840c1f0516627"
+      "version": "v1.4.12",
+      "sha": "a5fbd5748c0b601934c93f552f0290a7ce16c494"
     },
     "shivammathur/setup-php@2.40.0": {
       "repo": "shivammathur/setup-php",
