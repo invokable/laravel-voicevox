@@ -25,15 +25,15 @@
       "version": "v7.0.2",
       "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
     },
-    "github/gh-aw-actions/setup@v1.4.12": {
+    "github/gh-aw-actions/setup@v1.5.0": {
       "repo": "github/gh-aw-actions/setup",
-      "version": "v1.4.12",
-      "sha": "a5fbd5748c0b601934c93f552f0290a7ce16c494"
+      "version": "v1.5.0",
+      "sha": "6d77ef24e7a61c131f257a3ce1b03d7cca24e34b"
     },
-    "shivammathur/setup-php@2.40.0": {
+    "shivammathur/setup-php@2.41.0": {
       "repo": "shivammathur/setup-php",
-      "version": "2.40.0",
-      "sha": "eb7c497e18156a6bbabfef1d3a82760b9eda3962"
+      "version": "2.41.0",
+      "sha": "c91f2a269170e088f7ac26baf75b2ed61772ce8a"
     }
   },
   "containers": {
@@ -92,6 +92,11 @@
       "digest": "sha256:b865c0c5d79e7d5a802af878a5385e2a36bda21b9bc1bad6bb09ee3b32dc7f65",
       "pinned_image": "ghcr.io/github/gh-aw-firewall/agent:0.29.6@sha256:b865c0c5d79e7d5a802af878a5385e2a36bda21b9bc1bad6bb09ee3b32dc7f65"
     },
+    "ghcr.io/github/gh-aw-firewall/agent:0.30.0": {
+      "image": "ghcr.io/github/gh-aw-firewall/agent:0.30.0",
+      "digest": "sha256:98c7209068632c0dcca36a6838f268b31ccb4af5fcbc533f3ea3338f83c9e351",
+      "pinned_image": "ghcr.io/github/gh-aw-firewall/agent:0.30.0@sha256:98c7209068632c0dcca36a6838f268b31ccb4af5fcbc533f3ea3338f83c9e351"
+    },
     "ghcr.io/github/gh-aw-firewall/api-proxy:0.27.44": {
       "image": "ghcr.io/github/gh-aw-firewall/api-proxy:0.27.44",
       "digest": "sha256:b50fbadba138f6e9aba94aca09711335c489bb3b15861220cb66f6092e042dc7",
@@ -146,6 +151,11 @@
       "image": "ghcr.io/github/gh-aw-firewall/api-proxy:0.29.6",
       "digest": "sha256:c9cdd4a834c874e3fc6932e4b64f62ae50a1909a091eb69aff81a6ea1402bf06",
       "pinned_image": "ghcr.io/github/gh-aw-firewall/api-proxy:0.29.6@sha256:c9cdd4a834c874e3fc6932e4b64f62ae50a1909a091eb69aff81a6ea1402bf06"
+    },
+    "ghcr.io/github/gh-aw-firewall/api-proxy:0.30.0": {
+      "image": "ghcr.io/github/gh-aw-firewall/api-proxy:0.30.0",
+      "digest": "sha256:e2ecbe1343aec4c9af1d161b826ff78a739998562627a3d498581c68d30065b8",
+      "pinned_image": "ghcr.io/github/gh-aw-firewall/api-proxy:0.30.0@sha256:e2ecbe1343aec4c9af1d161b826ff78a739998562627a3d498581c68d30065b8"
     },
     "ghcr.io/github/gh-aw-firewall/cli-proxy:0.27.44": {
       "image": "ghcr.io/github/gh-aw-firewall/cli-proxy:0.27.44",
@@ -202,6 +212,11 @@
       "digest": "sha256:b5240a652aeaa84021ecf26fb585fc996ccf08f98749d73ee75b8579bdb3b529",
       "pinned_image": "ghcr.io/github/gh-aw-firewall/cli-proxy:0.29.6@sha256:b5240a652aeaa84021ecf26fb585fc996ccf08f98749d73ee75b8579bdb3b529"
     },
+    "ghcr.io/github/gh-aw-firewall/cli-proxy:0.30.0": {
+      "image": "ghcr.io/github/gh-aw-firewall/cli-proxy:0.30.0",
+      "digest": "sha256:5e2dcab0a5c5c66713599234303e777c981e7fad859332f2d1f095d46f52797d",
+      "pinned_image": "ghcr.io/github/gh-aw-firewall/cli-proxy:0.30.0@sha256:5e2dcab0a5c5c66713599234303e777c981e7fad859332f2d1f095d46f52797d"
+    },
     "ghcr.io/github/gh-aw-firewall/router:0.29.0": {
       "image": "ghcr.io/github/gh-aw-firewall/router:0.29.0",
       "digest": "sha256:d054ab665d89bba6e6833728316e0b6084b98d7ad2e06c024ac937cab467989c",
@@ -246,6 +261,11 @@
       "image": "ghcr.io/github/gh-aw-firewall/router:0.29.6",
       "digest": "sha256:fce2f3be780fd1460a7eee7c53302dda069c5f90da3ab99af164254b43fa4364",
       "pinned_image": "ghcr.io/github/gh-aw-firewall/router:0.29.6@sha256:fce2f3be780fd1460a7eee7c53302dda069c5f90da3ab99af164254b43fa4364"
+    },
+    "ghcr.io/github/gh-aw-firewall/router:0.30.0": {
+      "image": "ghcr.io/github/gh-aw-firewall/router:0.30.0",
+      "digest": "sha256:156d220d2ba215fc9205f5304668de6568f71861a694c7c666bc521889afff17",
+      "pinned_image": "ghcr.io/github/gh-aw-firewall/router:0.30.0@sha256:156d220d2ba215fc9205f5304668de6568f71861a694c7c666bc521889afff17"
     },
     "ghcr.io/github/gh-aw-firewall/squid:0.27.44": {
       "image": "ghcr.io/github/gh-aw-firewall/squid:0.27.44",
@@ -302,10 +322,15 @@
       "digest": "sha256:fe60c5816f7d91058090a794f62dd8af516f25e7a7497030d38b3f3fac2665d7",
       "pinned_image": "ghcr.io/github/gh-aw-firewall/squid:0.29.6@sha256:fe60c5816f7d91058090a794f62dd8af516f25e7a7497030d38b3f3fac2665d7"
     },
-    "ghcr.io/github/gh-aw-mcpg:v0.5.20": {
-      "image": "ghcr.io/github/gh-aw-mcpg:v0.5.20",
-      "digest": "sha256:a8e95addd6ee6e49dd162f7a6944c6844dcada3e96e3b538eeddb8ffccdcac43",
-      "pinned_image": "ghcr.io/github/gh-aw-mcpg:v0.5.20@sha256:a8e95addd6ee6e49dd162f7a6944c6844dcada3e96e3b538eeddb8ffccdcac43"
+    "ghcr.io/github/gh-aw-firewall/squid:0.30.0": {
+      "image": "ghcr.io/github/gh-aw-firewall/squid:0.30.0",
+      "digest": "sha256:7b6ae340e1d7f40ef954f3eba49a84ec3dec7418bc4a82729799e14c5be4fb6a",
+      "pinned_image": "ghcr.io/github/gh-aw-firewall/squid:0.30.0@sha256:7b6ae340e1d7f40ef954f3eba49a84ec3dec7418bc4a82729799e14c5be4fb6a"
+    },
+    "ghcr.io/github/gh-aw-mcpg:v0.6.0": {
+      "image": "ghcr.io/github/gh-aw-mcpg:v0.6.0",
+      "digest": "sha256:5eee4c6cbe6185ae729019e070470a82a915297bf8c8fb26702f79636185e630",
+      "pinned_image": "ghcr.io/github/gh-aw-mcpg:v0.6.0@sha256:5eee4c6cbe6185ae729019e070470a82a915297bf8c8fb26702f79636185e630"
     },
     "ghcr.io/github/gh-aw-node": {
       "image": "ghcr.io/github/gh-aw-node",

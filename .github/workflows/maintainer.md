@@ -15,7 +15,7 @@ engine:
 
 steps:
     -   name: Set up PHP
-        uses: shivammathur/setup-php@2.40.0
+        uses: shivammathur/setup-php@2.41.0
         with:
             php-version: 8.5
             extensions: mbstring, xml, phar, dom, tokenizer
