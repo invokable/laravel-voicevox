@@ -5,6 +5,11 @@
     "description": "VOICEVOX OSS  text-to-speech synthesis engine.",
     "version": "latest"
   },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:50513"
+    }
+  ],
   "paths": {
     "/audio_query": {
       "post": {
