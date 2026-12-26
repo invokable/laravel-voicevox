@@ -5,6 +5,11 @@
     "description": "VOICEVOX OSS の音声合成エンジンです。",
     "version": "latest"
   },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:50513"
+    }
+  ],
   "paths": {
     "/audio_query": {
       "post": {
