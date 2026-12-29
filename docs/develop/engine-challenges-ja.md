@@ -20,7 +20,7 @@ VOICEVOXエンジンはPython/FastAPIで実装されたHTTPサーバーであり
 | `src/Engine/Http/MoraLengthController.php` | `Synthesizer::replacePhonemeLength()`でネイティブ実装済み。フォールバックあり |
 | `src/Engine/Http/MoraPitchController.php` | `Synthesizer::replaceMoraPitch()`でネイティブ実装済み。フォールバックあり |
 
-`AudioQueryController`はコアの高レベルAPI `createAudioQuery()` を使って実装済み。Rustのソースコードを確認した結果、高レベルAPIは低レベルパイプラインと同等の結果を返すことが判明した[^1]。`enable_katakana_english`はコアにないエンジン独自機能だが、LLMで事前にカタカナ変換することで運用カバーが可能。[^3]
+`AudioQueryController`はコアの高レベルAPI `createAudioQuery()` を使って実装済み。Rustのソースコードを確認した結果、高レベルAPIは低レベルパイプラインと同等の結果を返すことが判明した[^1]。`enable_katakana_english`はコアにないエンジン独自機能[^3]
 
 また、コアの `createAudioQuery()` が返すAudioQueryには `accent_phrases` フィールドが含まれるため、`AccentPhrasesController`の`is_kana=false`ケースもネイティブ実装可能と判明した。`createAudioQueryFromKana`はコアにのみ存在するAPIで（エンジンAPIにはない）、`Talk::kana()`から利用されている。
 
@@ -116,6 +116,10 @@ if _is_unknown_reading_word(feature) and is_hankaku_alphabet(string):
 1. **kanalizerをサブプロセスとして呼び出す** — Rustバイナリをビルドして`proc_open()`から呼ぶ。バイナリはスタンドアロンで小さい。
 2. **スキップする** — `enable_katakana_english=false`のときkanalizerは呼ばれない。英語未知語は単純な文字ごとのカタカナ変換テーブル（`ojt_alphabet_kana_mapping`）にフォールバックする。このテーブルはPHPの`match`文として**そのまま移植可能**。
 3. **GRU数学演算をPHPに移植** — 可能だが工数大（GRU＋アテンション、約400行の行列演算）。
+
+### 2026/12追加
+
+Laravel Rustが登場したので公式のkanalizerを使ったWeb APIを用意すればPHPから呼び出すこともできる。これで解決。
 
 ---
 
@@ -449,7 +453,7 @@ PHP従来のリクエスト・レスポンスモデルでは、合成途中の�
 
 [^1]: `src/Engine/Http/AudioQueryController.php` — コアの高レベルAPI `Synthesizer::createAudioQuery()` を使って実装済み。[Rustソース](https://github.com/VOICEVOX/voicevox_core/blob/main/crates/voicevox_core/src/lib.rs)確認により高レベルAPIと低レベルパイプラインは同等の結果を返すことが判明。
 [^2]: `voicevox_engine/voicevox_engine/tts_pipeline/njd_feature_processor.py:89-108`
-[^3]: `enable_katakana_english`はコアにないエンジン独自機能だが、LLMで事前に英語をカタカナ変換することで運用カバーが可能。`src/Ai/Agents/KanalizerAgent.php`参照。
+[^3]: `enable_katakana_english`はコアにないエンジン独自機能だが、Laravel Rustの登場で解決（2026/12）
 [^4]: `voicevox_engine/voicevox_engine/tts_pipeline/text_analyzer.py:91-121`
 [^5]: `voicevox_engine/voicevox_engine/morphing/morphing.py:116-203`
 [^6]: `voicevox_engine/voicevox_engine/metas/metas_store.py:151-170`

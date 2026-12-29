@@ -68,4 +68,9 @@ return [
          */
         'fallback_error' => 'The Laravel version of the engine does not support this endpoint. Please use the official engine instead.',
     ],
+
+    'kanalizer' => [
+        'url' => env('VOICEVOX_KANALIZER_URL', ''),
+        'token' => env('VOICEVOX_KANALIZER_TOKEN'),
+    ],
 ];

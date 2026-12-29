@@ -115,6 +115,10 @@ if _is_unknown_reading_word(feature) and is_hankaku_alphabet(string):
 2. **Skip it** — when `enable_katakana_english=false`, kanalizer is never called. Unknown English words fall back to a simple letter-by-letter katakana lookup table (`ojt_alphabet_kana_mapping`). This table is **trivially portable** to a PHP `match` statement.
 3. **Port the GRU math to PHP** — possible but expensive (the model is simple GRU + attention, ~400 lines of matrix math).
 
+### 2026-12
+
+With the arrival of Laravel Rust, I was able to set up a Web API using the official `kanalizer` tool, which allows it to be called from PHP—so that’s the problem solved.
+
 ---
 
 ## Challenge 3: Full-Context Label Parsing (text_analyzer)
@@ -158,7 +162,7 @@ The `/audio_query` endpoint combines all three stages above:
 
 While the official engine uses the low-level pipeline, investigation of the [Rust source code](https://github.com/VOICEVOX/voicevox_core/blob/main/crates/voicevox_core/src/lib.rs) confirmed that the Core's `createAudioQuery()` high-level API produces equivalent results. The Core handles all steps including OpenJTalk internally, so no separate OpenJTalk subprocess is required from the PHP side.
 
-**`enable_katakana_english`:** This engine-specific feature is not in the Core and is therefore unsupported. However, it can be covered operationally by pre-converting English to katakana via an LLM (e.g., `KanalizerAgent`). The controller natively processes when the Core is available, falling back to the official engine otherwise.
+**`enable_katakana_english`:** This engine-specific feature is not in the Core and is therefore unsupported.
 
 **`/audio_query_from_preset`:** Requires reading preset YAML and merging its values into the query — preset management is engine-specific.
 
@@ -450,7 +454,7 @@ Implement using subprocess calls:
 
 [^1]: `src/Engine/Http/AudioQueryController.php` — now implemented using the Core's high-level API `Synthesizer::createAudioQuery()`. [Rust source](https://github.com/VOICEVOX/voicevox_core/blob/main/crates/voicevox_core/src/lib.rs) confirmed that the high-level API produces equivalent results to the low-level pipeline.
 [^2]: `voicevox_engine/voicevox_engine/tts_pipeline/njd_feature_processor.py:89-108`
-[^3]: `enable_katakana_english` is an engine-specific feature absent from the Core, but can be covered operationally by pre-converting English to katakana via an LLM. See `src/Ai/Agents/KanalizerAgent.php`.
+[^3]: `enable_katakana_english` is an engine-specific feature absent from the Core.
 [^4]: `voicevox_engine/voicevox_engine/tts_pipeline/text_analyzer.py:91-121`
 [^5]: `voicevox_engine/voicevox_engine/morphing/morphing.py:116-203`
 [^6]: `voicevox_engine/voicevox_engine/metas/metas_store.py:151-170`
