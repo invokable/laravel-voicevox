@@ -20,6 +20,7 @@ class AudioQueryController
         $enable_katakana_english = $request->boolean('enable_katakana_english', true);
 
         // enable_katakana_englishには非対応
+        // 外部アクセスなのでKanalizer APIでの自動変換も行わない
         try {
             $audio_query = Synthesizer::createAudioQuery($text, $id);
 

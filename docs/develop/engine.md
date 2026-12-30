@@ -86,18 +86,9 @@ presets.jsonに保存する方法で独自実装。
 ### kanalizer
 
 エンジンAPIにある`enable_katakana_english`は英語をカタカナに変換する機能。  
-コアにはないので対応できない部分だったけどよく考えたらVOICEVOXの前にLLMを挟む運用でカバーできるかもしれない。
+コアにはないので対応できない部分だったけどLaravel Rustの登場で公式のkanalizerを使ったWeb APIを作れたので解決。
 
-ここに気付いたことで、通常の日本語からAquesTalk風記法カタカナもLLMで変換すればいいのではと閃いて調べたら対応可能そうだった。AquesTalk風記からの音声合成はコアのみで可能。
-
-Laravel AI SDK用のAquesTalk風記法カタカナ変換エージェントのサンプル。他でも同じようなプロンプトで可能なはず。  
-`src/Ai/Agents/AquesTalkAgent.php`
-
-KanalizerAgentの方が正常に動くけど漢字までひらがなにしているのでルールの調整は必要かも。
-`src/Ai/Agents/KanalizerAgent.php`
-
-AudioQuery内に`kana`が含まれてるのでコアを使う強引な方法でもAquesTalk風記法カタカナ化の実現は可能。
-`src/Engine/Katakana.php`
+https://github.com/invokable/kanalizer-api
 
 ### ライブラリダウンロード・インストール機能
 

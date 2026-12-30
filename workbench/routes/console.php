@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Ai\Audio;
 use Revolution\Voicevox\Ai\Agents\AquesTalkAgent;
-use Revolution\Voicevox\Ai\Agents\KanalizerAgent;
 use Revolution\Voicevox\Client\TalkAudioQuery;
 use Revolution\Voicevox\Core\OpenJtalk;
 use Revolution\Voicevox\Core\UserDict;
@@ -201,26 +200,6 @@ Artisan::command('voicevox:ai:kana-agent', function () {
     $path = $response->storeAs('native', 'kana-agent.wav');
     $this->info(Storage::path($path));
 })->purpose('AquesTalkAgent');
-
-// vendor/bin/testbench voicevox:ai:kanalizer
-Artisan::command('voicevox:ai:kanalizer', function () {
-    $word = 'Laravel AI SDKを使ってkanalizer風のカタカナ変換を行います';
-    $response = KanalizerAgent::make()
-        ->prompt(
-            $word,
-        );
-
-    $this->info($response->text);
-
-    // 上手く変換できるとは限らないので直接音声化は難しい。
-    // カタカナ化だけなのでAquesTalkAgentよりは正常。
-
-    $response = talk($response->text, id: 1)
-        ->generate(id: 1);
-
-    $path = $response->storeAs('native', 'kanalizer.wav');
-    $this->info(Storage::path($path));
-})->purpose('kanalizer');
 
 // vendor/bin/testbench voicevox:native:aquestalk
 Artisan::command('voicevox:native:aquestalk', function () {
