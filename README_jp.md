@@ -120,7 +120,7 @@ $response->storeAs('client', 'song.wav');
 ネイティブモードは`talk()`や`song()`のヘルパーから使います。  
 `Voicevox::`を削除する以外はなるべくクライアント版と同じ使い方になるようにしています。
 
-テキスト音声合成。ネイティブ版では`enable_katakana_english`がないので事前にAI(LLM)で英語からカタカナに変換するなどして運用でカバーしてください。  
+テキスト音声合成。ネイティブ版では`enable_katakana_english`がないので [Kanalizer API](./docs/jp/kanalizer-api.md) で英語からカタカナに変換するなどして運用でカバーしてください。  
 TalkAudioQueryは同名ですがクライアント版とは別クラスです。
 
 ```php
