@@ -6,5 +6,5 @@ namespace Revolution\Voicevox\Enums;
 
 enum Engine: string
 {
-    case Version = '0.26.0';
+    case Version = '0.27.0';
 }
