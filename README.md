@@ -123,7 +123,7 @@ $response->storeAs('client', 'song.wav');
 Use native mode through `talk()` / `song()` helper functions.
 Other than removing `Voicevox::`, usage is kept close to client mode.
 
-Text-to-speech in native mode. Native mode does not provide `enable_katakana_english`, so for English text you may preprocess it (for example, convert to katakana with AI/LLM before synthesis).
+Text-to-speech in native mode. Native mode does not provide `enable_katakana_english`, so for English text you may preprocess it (for example, convert to katakana with  [Kanalizer API](https://kawax.biz/en/packages/laravel-voicevox/kanalizer-api)  before synthesis).
 `TalkAudioQuery` has the same class name but is a different class from the client one.
 
 ```php
