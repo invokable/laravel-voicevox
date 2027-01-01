@@ -100,7 +100,7 @@ return $stream;
 $wav = $stream->content();
 ```
 
-`startOffset` が音声の長さ以上の場合は `InvalidArgumentException` をスローします。
+`startOffset` が音声の長さを超える場合や `segmentLength` が短すぎる場合は `VoicevoxException`（コード39/40）をスローします。
 
 ## クライアントモードとの違い
 

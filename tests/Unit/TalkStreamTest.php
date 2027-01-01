@@ -4,24 +4,42 @@ declare(strict_types=1);
 
 use Revolution\Voicevox\Talk\TalkStream;
 
+/**
+ * ネイティブストリームの代わりに、WAVヘッダーとPCMチャンクを順に返すTalkStreamを作る。
+ *
+ * @param  array<int, string>  $pcmChunks
+ */
 function talkStream(
-    int $totalFrames = 100,
+    array $pcmChunks = [],
     float $startOffset = 0.0,
     float $segmentLength = 0.3,
     int $samplingRate = 24000,
     bool $stereo = false,
-    array &$ranges = [],
 ): TalkStream {
-    $bytesPerFrame = 256 * intdiv($samplingRate, 24000) * ($stereo ? 2 : 1) * 2;
+    $pcmLength = array_sum(array_map('strlen', $pcmChunks));
+    $channels = $stereo ? 2 : 1;
+    $header = pack(
+        'a4Va4a4VvvVVvva4V',
+        'RIFF',
+        $pcmLength + 36,
+        'WAVE',
+        'fmt ',
+        16,
+        1,
+        $channels,
+        $samplingRate,
+        $samplingRate * 2 * $channels,
+        2 * $channels,
+        16,
+        'data',
+        $pcmLength,
+    );
+
+    $chunks = [$header, ...$pcmChunks];
 
     return new TalkStream(
-        totalFrames: $totalFrames,
-        samplingRate: $samplingRate,
-        stereo: $stereo,
-        renderer: function (int $start, int $end) use (&$ranges, $bytesPerFrame): string {
-            $ranges[] = [$start, $end];
-
-            return str_repeat("\x01", ($end - $start) * $bytesPerFrame);
+        next: function () use (&$chunks): ?string {
+            return array_shift($chunks);
         },
         startOffset: $startOffset,
         segmentLength: $segmentLength,
@@ -41,99 +59,45 @@ test('toFrame rounds half to even like the official engine', function () {
     expect(TalkStream::toFrame(2.5 / 93.75))->toBe(2);
 });
 
-test('header is a valid mono 24kHz wav header', function () {
-    $stream = talkStream(totalFrames: 10);
+test('header and content length come from the first chunk', function () {
+    $stream = talkStream(pcmChunks: [str_repeat("\x01", 5120)]);
 
     $header = $stream->header();
-    $pcmLength = 10 * 256 * 2;
 
     expect(strlen($header))->toBe(44);
     expect(substr($header, 0, 4))->toBe('RIFF');
-    expect(substr($header, 8, 8))->toBe('WAVEfmt ');
-    expect(substr($header, 36, 4))->toBe('data');
-
-    $fields = unpack('VchunkSize/x8/VfmtSize/vformat/vchannels/Vrate/VbyteRate/vblockAlign/vbits/x4/VdataSize', substr($header, 4));
-
-    expect($fields)->toBe([
-        'chunkSize' => $pcmLength + 36,
-        'fmtSize' => 16,
-        'format' => 1,
-        'channels' => 1,
-        'rate' => 24000,
-        'byteRate' => 48000,
-        'blockAlign' => 2,
-        'bits' => 16,
-        'dataSize' => $pcmLength,
-    ]);
-    expect($stream->contentLength())->toBe($pcmLength + 44);
+    expect($stream->contentLength())->toBe(44 + 5120);
 });
 
-test('header follows output sampling rate and stereo', function () {
-    $stream = talkStream(totalFrames: 10, samplingRate: 48000, stereo: true);
-
-    $fields = unpack('vchannels/Vrate/VbyteRate/vblockAlign', substr($stream->header(), 22, 12));
-
-    expect($fields)->toBe([
-        'channels' => 2,
-        'rate' => 48000,
-        'byteRate' => 192000,
-        'blockAlign' => 4,
-    ]);
-    expect($stream->contentLength())->toBe(44 + 10 * 256 * 2 * 2 * 2);
-});
-
-test('chunks are rendered in segment sized ranges', function () {
-    $ranges = [];
-    $stream = talkStream(totalFrames: 100, ranges: $ranges);
-
-    $chunks = iterator_to_array($stream->chunks(), false);
-
-    expect($stream->segmentFrames)->toBe(28);
-    expect($ranges)->toBe([[0, 28], [28, 56], [56, 84], [84, 100]]);
-    expect($chunks)->toHaveCount(5);
-    expect(strlen($chunks[0]))->toBe(44);
-});
-
-test('content length matches the streamed body', function () {
-    $stream = talkStream(totalFrames: 100);
-
-    expect(strlen($stream->content()))->toBe($stream->contentLength());
-});
-
-test('start offset skips leading frames', function () {
-    $ranges = [];
-    $stream = talkStream(totalFrames: 100, startOffset: 0.3, segmentLength: 0.5, ranges: $ranges);
+test('chunks yield the header followed by pcm chunks', function () {
+    $stream = talkStream(pcmChunks: ['aaaa', 'bb'], startOffset: 0.3, segmentLength: 0.5);
 
     expect($stream->startFrame)->toBe(28);
     expect($stream->segmentFrames)->toBe(47);
 
-    $content = $stream->content();
+    $chunks = iterator_to_array($stream->chunks(), false);
 
-    expect($ranges)->toBe([[28, 75], [75, 100]]);
-    expect(strlen($content))->toBe($stream->contentLength());
-    expect($stream->contentLength())->toBe(44 + (100 - 28) * 256 * 2);
+    expect($chunks)->toHaveCount(3);
+    expect(strlen($chunks[0]))->toBe(44);
+    expect($chunks[1])->toBe('aaaa');
+    expect($chunks[2])->toBe('bb');
 });
 
-test('start offset beyond the audio length is rejected', function () {
-    talkStream(totalFrames: 100, startOffset: 2.0);
-})->throws(InvalidArgumentException::class);
+test('content length matches the streamed body', function () {
+    $stream = talkStream(pcmChunks: [str_repeat("\x01", 1000), str_repeat("\x02", 500)]);
 
-test('negative start offset is rejected', function () {
-    talkStream(startOffset: -0.1);
-})->throws(InvalidArgumentException::class);
+    expect(strlen($stream->content()))->toBe($stream->contentLength());
+});
 
-test('non positive segment length is rejected', function () {
-    talkStream(segmentLength: 0.0);
-})->throws(InvalidArgumentException::class);
+test('stream can be read only once', function () {
+    $stream = talkStream(pcmChunks: ['aaaa']);
 
-test('tiny segment length still renders at least one frame', function () {
-    $stream = talkStream(totalFrames: 3, segmentLength: 0.001);
-
-    expect($stream->segmentFrames)->toBe(1);
+    expect(strlen($stream->content()))->toBe(48);
+    expect($stream->content())->toBe($stream->header());
 });
 
 test('toResponse streams the wav with content length', function () {
-    $stream = talkStream(totalFrames: 10);
+    $stream = talkStream(pcmChunks: [str_repeat("\x01", 5120)]);
 
     $response = $stream->toResponse(request());
 
@@ -143,5 +107,6 @@ test('toResponse streams the wav with content length', function () {
 
     expect($response->headers->get('Content-Type'))->toBe('audio/wav');
     expect($response->headers->get('Content-Length'))->toBe((string) $stream->contentLength());
-    expect($body)->toBe($stream->content());
+    expect(strlen($body))->toBe($stream->contentLength());
+    expect(substr($body, 0, 44))->toBe($stream->header());
 });
