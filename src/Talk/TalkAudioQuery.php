@@ -7,7 +7,7 @@ namespace Revolution\Voicevox\Talk;
 use Illuminate\Support\Traits\Conditionable;
 use Illuminate\Support\Traits\Macroable;
 use Illuminate\Support\Traits\Tappable;
-use InvalidArgumentException;
+use Revolution\Voicevox\Core\Exceptions\VoicevoxException;
 use Revolution\Voicevox\Synthesizer;
 use Revolution\Voicevox\VoicevoxResponse;
 
@@ -57,7 +57,7 @@ class TalkAudioQuery
      * @param  float  $startOffset  音声の開始位置（秒）
      * @param  float  $segmentLength  一度に合成する音声の長さ（秒）
      *
-     * @throws InvalidArgumentException `$startOffset`が音声の長さ以上の場合
+     * @throws VoicevoxException `$startOffset`が範囲外（コード39）、または`$segmentLength`が短すぎる（コード40）場合
      */
     public function stream(
         int|string $id = 1,
@@ -65,17 +65,16 @@ class TalkAudioQuery
         float $segmentLength = 0.3,
         bool $enableInterrogativeUpspeak = true,
     ): TalkStream {
-        $audioFeature = Synthesizer::createAudioFeature(
+        $stream = Synthesizer::streamingSynthesis(
             json_encode($this->audioQuery),
             (int) $id,
+            $startOffset,
+            $segmentLength,
             $enableInterrogativeUpspeak,
         );
 
         return new TalkStream(
-            totalFrames: $audioFeature->length(),
-            samplingRate: (int) ($this->audioQuery['outputSamplingRate'] ?? 24000),
-            stereo: (bool) ($this->audioQuery['outputStereo'] ?? false),
-            renderer: fn (int $start, int $end): string => $audioFeature->slice($start, $end)->render(),
+            next: fn (): ?string => $stream->next(),
             startOffset: $startOffset,
             segmentLength: $segmentLength,
         );

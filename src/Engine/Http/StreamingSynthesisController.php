@@ -6,7 +6,8 @@ namespace Revolution\Voicevox\Engine\Http;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use InvalidArgumentException;
+use Revolution\Voicevox\Core\Enums\VoicevoxResultCode;
+use Revolution\Voicevox\Core\Exceptions\VoicevoxException;
 use Revolution\Voicevox\Talk\TalkAudioQuery;
 use Revolution\Voicevox\Voicevox;
 use Symfony\Component\HttpFoundation\Response;
@@ -31,14 +32,20 @@ class StreamingSynthesisController
             return (new TalkAudioQuery($audioQuery))
                 ->stream($id, $startOffset, $segmentLength, $enableInterrogativeUpspeak)
                 ->toResponse($request);
-        } catch (InvalidArgumentException $e) {
-            return response()->json([
-                'detail' => $e->getMessage(),
-            ],
-                status: Response::HTTP_BAD_REQUEST,
-                options: JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES,
-            );
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            // 開始位置が範囲外・区間長が短すぎる場合は入力エラーとして400を返す。
+            if ($e instanceof VoicevoxException && in_array($e->getCode(), [
+                VoicevoxResultCode::StartOffsetOutOfBoundsError->value,
+                VoicevoxResultCode::SegmentLengthTooShortError->value,
+            ], true)) {
+                return response()->json([
+                    'detail' => $e->getMessage(),
+                ],
+                    status: Response::HTTP_BAD_REQUEST,
+                    options: JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES,
+                );
+            }
+
             // Fall back to Voicevox client if native core is unavailable
         }
 

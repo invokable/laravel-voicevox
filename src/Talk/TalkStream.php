@@ -7,62 +7,42 @@ namespace Revolution\Voicevox\Talk;
 use Closure;
 use Generator;
 use Illuminate\Contracts\Support\Responsable;
-use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
  * ストリーミング音声合成。
  *
  * 公式エンジンの`/streaming_synthesis`と同じく、先頭に総サイズ確定済みのWAVヘッダーを置き、
- * セグメントごとにレンダリングしたPCMを順に出力する。
+ * セグメントごとに合成したPCMを順に出力する。チャンクが要求されるまで音声合成は行われない。
+ *
+ * ストリームは一度だけ読み取れる。`chunks()`や`content()`で読み切った後に再度呼んでも、
+ * ヘッダー以外は返らない。
  */
 class TalkStream implements Responsable
 {
     public const float FRAME_RATE = 93.75;
 
-    protected const int SAMPLES_PER_FRAME = 256;
-
-    protected const int DEFAULT_SAMPLING_RATE = 24000;
-
-    protected const int WAV_HEADER_SIZE = 44;
-
     /** 開始位置のフレーム数 */
     public readonly int $startFrame;
 
-    /** 一度にレンダリングするフレーム数 */
+    /** 一度に合成するフレーム数 */
     public readonly int $segmentFrames;
 
+    private readonly string $header;
+
     /**
-     * @param  int  $totalFrames  音声全体のフレーム数
-     * @param  Closure(int, int): string  $renderer  `[$start, $end)`のフレーム範囲を16-bit PCMにして返す
+     * @param  Closure(): ?string  $next  次のチャンクを返す。最初は44バイトのWAVヘッダーで、終端ではnull。
      * @param  float  $startOffset  音声の開始位置（秒）
      * @param  float  $segmentLength  一度に合成する音声の長さ（秒）
-     *
-     * @throws InvalidArgumentException
      */
     public function __construct(
-        protected int $totalFrames,
-        protected int $samplingRate,
-        protected bool $stereo,
-        protected Closure $renderer,
+        protected Closure $next,
         float $startOffset = 0.0,
         float $segmentLength = 0.3,
     ) {
-        if ($startOffset < 0) {
-            throw new InvalidArgumentException('start_offset must be greater than or equal to 0.');
-        }
-
-        if ($segmentLength <= 0) {
-            throw new InvalidArgumentException('segment_length must be greater than 0.');
-        }
-
         $this->startFrame = self::toFrame($startOffset);
-
-        if ($this->startFrame >= $this->totalFrames) {
-            throw new InvalidArgumentException('start_offset must be less than the length of the audio.');
-        }
-
         $this->segmentFrames = max(1, self::toFrame($segmentLength));
+        $this->header = ($this->next)() ?? '';
     }
 
     /**
@@ -78,31 +58,13 @@ class TalkStream implements Responsable
      */
     public function contentLength(): int
     {
-        return self::WAV_HEADER_SIZE + $this->pcmLength();
+        // RIFFチャンクサイズ（全体のバイト数 - 8）がヘッダーに書かれている。
+        return unpack('V', substr($this->header, 4, 4))[1] + 8;
     }
 
     public function header(): string
     {
-        $channels = $this->channels();
-        $blockSize = 2 * $channels;
-        $pcmLength = $this->pcmLength();
-
-        return pack(
-            'a4Va4a4VvvVVvva4V',
-            'RIFF',
-            $pcmLength + self::WAV_HEADER_SIZE - 8,
-            'WAVE',
-            'fmt ',
-            16,
-            1,
-            $channels,
-            $this->samplingRate,
-            $this->samplingRate * $blockSize,
-            $blockSize,
-            16,
-            'data',
-            $pcmLength,
-        );
+        return $this->header;
     }
 
     /**
@@ -112,10 +74,10 @@ class TalkStream implements Responsable
      */
     public function chunks(): Generator
     {
-        yield $this->header();
+        yield $this->header;
 
-        for ($start = $this->startFrame; $start < $this->totalFrames; $start += $this->segmentFrames) {
-            yield ($this->renderer)($start, min($start + $this->segmentFrames, $this->totalFrames));
+        while (($chunk = ($this->next)()) !== null) {
+            yield $chunk;
         }
     }
 
@@ -144,17 +106,5 @@ class TalkStream implements Responsable
             'Content-Type' => 'audio/wav',
             'Content-Length' => (string) $this->contentLength(),
         ]);
-    }
-
-    protected function channels(): int
-    {
-        return $this->stereo ? 2 : 1;
-    }
-
-    protected function pcmLength(): int
-    {
-        $repeatCount = intdiv($this->samplingRate, self::DEFAULT_SAMPLING_RATE) * $this->channels();
-
-        return ($this->totalFrames - $this->startFrame) * self::SAMPLES_PER_FRAME * $repeatCount * 2;
     }
 }

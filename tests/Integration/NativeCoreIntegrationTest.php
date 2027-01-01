@@ -150,3 +150,21 @@ test('engine streaming_synthesis endpoint rejects start_offset beyond the audio'
     $this->postJson('/streaming_synthesis?speaker=1&start_offset=1000', $audioQuery)
         ->assertStatus(400);
 });
+
+test('native talk audio query stream declares the resampled length', function () {
+    $audioQuery = json_decode(Synthesizer::createAudioQuery('ストリーミング音声合成の統合テスト', 1), true);
+    $audioQuery['outputSamplingRate'] = 16000;
+
+    $stream = (new TalkAudioQuery($audioQuery))->stream(id: 1);
+    $content = $stream->content();
+
+    expect(strlen($content))->toBe($stream->contentLength())
+        ->and($stream->contentLength())->toBeGreaterThan(44);
+});
+
+test('engine streaming_synthesis endpoint rejects too short segment_length', function () {
+    $audioQuery = json_decode(Synthesizer::createAudioQuery('あ', 1), true);
+
+    $this->postJson('/streaming_synthesis?speaker=1&segment_length=0.001', $audioQuery)
+        ->assertStatus(400);
+});
